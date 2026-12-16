@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Kỷ Yếu — Lớp 12A4</title>
+  <style>
+    :root {
+      --bg: #fbf7f0;
+      --surface: #fffdf9;
+      --card: #f5ede0;
+      --text: #241b16;
+      --muted: #6b5d52;
+      --gold: #dfa238;
+      --gold-dark: #b97812;
+      --border: rgba(185, 120, 18, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #fff1d6 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at center, #fff3dc, #f6efe2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+    }
+
+    .intro-curtain.hide {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .intro-title {
+      font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 0.5rem;
+      animation: fadeUpIntro 0.7s ease both;
+    }
+
+    .intro-sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.25rem;
+      animation: fadeUpIntro 0.9s ease both;
+    }
+
+    @keyframes fadeUpIntro {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-left: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.62rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--gold-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(185, 120, 18, 0.14);
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f2be5c, var(--gold-dark));
+      color: #fffdf9;
+      border: none;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.05);
+    }
+
+    .admin-badge {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid var(--gold-dark);
+      color: var(--gold-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .admin-badge.active {
+      display: inline-flex;
+    }
+
+    .invitation {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 1.75rem;
+      box-shadow: 0 20px 50px rgba(120, 86, 36, 0.12);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .invitation::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px dashed rgba(185, 120, 18, 0.32);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .invitation::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.45),
+        transparent
+      );
+      transform: rotate(22deg);
+      animation: sheenSweep 6.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes sheenSweep {
+      0% { left: -65%; }
+      55% { left: 125%; }
+      100% { left: 125%; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(223, 162, 56, 0.16);
+      color: var(--gold-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      animation: gentleFloat 3.2s infinite ease-in-out;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .school-name {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .class-name {
+      font-size: clamp(2.1rem, 6vw, 3.3rem);
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin: 0.25rem 0 0.35rem;
+      line-height: 1.15;
+      text-shadow: 0 2px 14px rgba(223, 162, 56, 0.18);
+    }
+
+    .inviter-name {
+      font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+    }
+
+    .inviter-name span {
+      color: var(--gold-dark);
+    }
+
+    .subtitle {
+      max-width: 560px;
+      margin: 0 auto 1.65rem;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .countdown-box {
+      max-width: 640px;
+      margin: 0 auto 1.75rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem 1rem;
+    }
+
+    .countdown-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-dark);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .cd-item {
+      background: var(--surface);
+      border: 1px solid rgba(185, 120, 18, 0.16);
+      border-radius: 12px;
+      padding: 0.65rem 0.35rem;
+      transition: transform 0.2s ease;
+    }
+
+    .cd-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .cd-num {
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      font-weight: 800;
+      color: var(--gold-dark);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 0.25rem;
+    }
+
+    .countdown-note {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 640px;
+      margin: 0 auto 2.25rem;
+      text-align: left;
+    }
+
+    @media (max-width: 560px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .countdown-grid {
+        gap: 0.45rem;
+      }
+    }
+
+    .info-box {
+      background: var(--card);
+      border: 1px solid rgba(185, 120, 18, 0.16);
+      border-radius: 16px;
+      padding: 1.05rem 1.2rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .info-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--border);
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-dark);
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+    }
+
+    .info-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Khu vực 4 khung ảnh: 2 khung vòm (1A, 1B) + 2 khung bo góc (2A, 2B) */
+    .photo-section {
+      margin-top: 1rem;
+      text-align: center;
+      max-width: 660px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .photo-header {
+      margin-bottom: 1.15rem;
+    }
+
+    .photo-header h2 {
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .photo-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .photo-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 560px) {
+      .photo-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-slot {
+      background: #fffaf0;
+      border: 2px solid rgba(223, 162, 56, 0.45);
+      border-radius: 22px;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      box-shadow: 0 12px 26px rgba(120, 86, 36, 0.12);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .photo-slot:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-dark);
+    }
+
+    .slot-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: #f2e8d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .style-arch .slot-preview {
+      border-radius: 150px 150px 14px 14px;
+    }
+
+    .style-rounded .slot-preview {
+      border-radius: 16px;
+    }
+
+    .slot-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Nút quản lý ảnh chỉ hiện khi đã mở quyền Admin */
+    .admin-photo-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.1rem 0.15rem;
+    }
+
+    body.is-admin .admin-photo-controls {
+      display: flex;
+    }
+
+    .remove-btn {
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(190, 18, 60, 0.22);
+      background: #fff1f2;
+      color: #be123c;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      background: #e11d48;
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Bảng điều khiển Admin chỉ hiển thị khi đã đăng nhập mk manh09 */
+    .admin-panel {
+      display: none;
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 2px solid var(--gold-dark);
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: left;
+      box-shadow: 0 14px 36px rgba(185, 120, 18, 0.14);
+    }
+
+    body.is-admin .admin-panel.open {
+      display: block;
+    }
+
+    .admin-panel h3 {
+      margin-bottom: 1rem;
+      color: var(--gold-dark);
+    }
+
+    .admin-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .admin-block h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.65rem;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(185, 120, 18, 0.28);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      margin-bottom: 1rem;
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* Hộp nhập mật khẩu Admin */
+    .login-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(36, 27, 22, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .login-modal.active {
+      display: flex;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(36, 27, 22, 0.25);
+      text-align: left;
+    }
+
+    .login-card h3 {
+      color: var(--gold-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .login-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .login-error {
+      color: #be123c;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 0.45rem;
+      min-height: 1.1rem;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+        padding: 0;
+      }
+      .toolbar,
+      .admin-panel,
+      .login-modal,
+      .intro-curtain {
+        display: none !important;
+      }
+      .invitation::after {
+        display: none !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .invitation {
+        box-shadow: none;
+        background: #fff;
+        color: #111;
+        border: 1px solid #ddd;
+      }
+      .info-box,
+      .photo-slot,
+      .countdown-box,
+      .cd-item {
+        background: #f8f8f8;
+        color: #111;
+      }
+      .info-value,
+      .inviter-name {
+        color: #111;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Màn chào mở thiệp -->
+  <div class="intro-curtain" id="intro-curtain">
+    <div class="badge">Kỷ Yếu • Lớp 12A4</div>
+    <div class="intro-title">Nguyễn Đức Mạnh Trân Trọng Kính Mời</div>
+    <p class="intro-sub">Trường THPT Yên Lãng • 10:30 sáng ngày 27-12-2026</p>
+    <button type="button" class="btn btn-gold" id="open-invite-btn">✨ Mở thiệp &amp; Bật nhạc</button>
+  </div>
+
+  <!-- Hộp thoại nhập mật khẩu Admin -->
+  <div class="login-modal" id="admin-login-modal" aria-hidden="true">
+    <div class="login-card">
+      <h3>Đăng nhập quyền Admin</h3>
+      <p>Bấm <strong>Ctrl + Shift + A</strong> (hoặc <strong>Alt + A</strong>) để mở. Nhập mật khẩu để thêm/xóa ảnh và đổi nhạc.</p>
+      <form id="admin-login-form">
+        <label class="field-label" for="admin-pass-input">Mật khẩu Admin</label>
+        <input type="password" id="admin-pass-input" placeholder="Nhập mật khẩu..." autocomplete="off" required />
+        <div class="login-error" id="admin-login-error"></div>
+        <div class="editor-actions" style="margin-top: 0.75rem;">
+          <button type="submit" class="btn btn-gold btn-sm">Vào quyền Admin</button>
+          <button type="button" class="btn btn-sm" id="close-login-btn">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="toolbar">
+      <div class="admin-badge" id="admin-status-badge">
+        <span>🔐 Đang bật quyền Admin</span>
+        <button type="button" class="btn btn-sm" id="logout-admin-btn">Thoát</button>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" class="btn" id="music-toggle-btn">🎵 Bật nhạc</button>
+        <button type="button" class="btn" id="open-admin-panel-btn" style="display: none;">⚙️ Bảng Admin</button>
+        <button type="button" class="btn btn-gold" onclick="window.print()">🖨️ In / Lưu PDF</button>
+      </div>
+    </div>
+
+    <audio id="bg-music" loop preload="metadata">
+      <source src="nhac-nen.mp3" type="audio/mpeg" />
+    </audio>
+
+    <article class="invitation">
+      <div class="reveal">
+        <div class="badge">Trân Trọng Kính Mời</div>
+        <div class="school-name" id="view-school">Trường THPT Yên Lãng</div>
+        <h1 class="class-name" id="view-class">Lớp 12A4 — Kỷ Yếu</h1>
+        <div class="inviter-name">Người mời: <span id="view-inviter">Nguyễn Đức Mạnh</span></div>
+        <p class="subtitle" id="view-message">
+          Thanh xuân rực rỡ nhất là khi có nhau. Chúng mình trân trọng kính mời thầy cô, bạn bè và người thân tới chung vui, lưu giữ những bức ảnh đẹp nhất trước thềm chia tay.
+        </p>
+      </div>
+
+      <div class="countdown-box reveal">
+        <div class="countdown-title">Đếm ngược tới buổi chụp kỷ yếu (27-12-2026 • 10:30 sáng)</div>
+        <div class="countdown-grid">
+          <div class="cd-item">
+            <div class="cd-num" id="cd-days">11</div>
+            <div class="cd-label">Ngày</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cd-hours">01</div>
+            <div class="cd-label">Giờ</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cd-minutes">30</div>
+            <div class="cd-label">Phút</div>
+          </div>
+          <div class="cd-item">
+            <div class="cd-num" id="cd-seconds">00</div>
+            <div class="cd-label">Giây</div>
+          </div>
+        </div>
+        <div class="countdown-note" id="countdown-status">
+          Mốc tính: 09:00 sáng ngày 16-12-2026 → 10:30 sáng ngày 27-12-2026
+        </div>
+      </div>
+
+      <div class="info-grid reveal">
+        <div class="info-box">
+          <div class="info-label">Thời gian</div>
+          <div class="info-value" id="view-time">10:30 sáng — Chủ Nhật, 27-12-2026</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Địa điểm</div>
+          <div class="info-value" id="view-location">Trường THPT Yên Lãng (Bồng Mạc, Yên Lãng, Hà Nội)</div>
+        </div>
+      </div>
+
+      <section class="photo-section reveal">
+        <div class="photo-header">
+          <h2>Album 4 Ảnh Của Nguyễn Đức Mạnh</h2>
+        </div>
+
+        <div class="photo-groups">
+          <!-- Hàng 1: 2 khung kiểu Ảnh 1 (bo vòm) -->
+          <div class="photo-row">
+            <div class="photo-slot style-arch">
+              <div class="slot-preview" id="preview-0"></div>
+              <div class="admin-photo-controls">
+                <label for="photo-input-0" class="btn btn-gold btn-sm">+ Thêm/Đổi 1A</label>
+                <input type="file" id="photo-input-0" accept="image/*" hidden />
+                <button type="button" class="remove-btn" id="remove-0">Xóa</button>
+              </div>
+            </div>
+
+            <div class="photo-slot style-arch">
+              <div class="slot-preview" id="preview-1"></div>
+              <div class="admin-photo-controls">
+                <label for="photo-input-1" class="btn btn-gold btn-sm">+ Thêm/Đổi 1B</label>
+                <input type="file" id="photo-input-1" accept="image/*" hidden />
+                <button type="button" class="remove-btn" id="remove-1">Xóa</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hàng 2: 2 khung kiểu Ảnh 2 (bo góc) -->
+          <div class="photo-row">
+            <div class="photo-slot style-rounded">
+              <div class="slot-preview" id="preview-2"></div>
+              <div class="admin-photo-controls">
+                <label for="photo-input-2" class="btn btn-gold btn-sm">+ Thêm/Đổi 2A</label>
+                <input type="file" id="photo-input-2" accept="image/*" hidden />
+                <button type="button" class="remove-btn" id="remove-2">Xóa</button>
+              </div>
+            </div>
+
+            <div class="photo-slot style-rounded">
+              <div class="slot-preview" id="preview-3"></div>
+              <div class="admin-photo-controls">
+                <label for="photo-input-3" class="btn btn-gold btn-sm">+ Thêm/Đổi 2B</label>
+                <input type="file" id="photo-input-3" accept="image/*" hidden />
+                <button type="button" class="remove-btn" id="remove-3">Xóa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <!-- Bảng quản trị dành riêng cho Admin -->
+    <section class="admin-panel" id="admin-panel">
+      <h3>🛠️ Bảng quản trị Admin (manh09)</h3>
+
+      <div class="admin-block">
+        <h4>🎶 Đổi nhạc nền MP3</h4>
+        <div class="form-grid" style="margin-bottom: 0.6rem;">
+          <div>
+            <label class="field-label" for="music-file-input">Chọn file MP3 nhẹ từ máy</label>
+            <input type="file" id="music-file-input" accept="audio/mpeg,audio/mp3,audio/*" />
+          </div>
+          <div>
+            <label class="field-label" for="music-url-input">Hoặc nhập tên/link file MP3 (vd: nhac-nen.mp3)</label>
+            <input type="text" id="music-url-input" placeholder="nhac-nen.mp3 hoặc https://.../nhac.mp3" />
+          </div>
+        </div>
+        <div class="editor-actions">
+          <button type="button" class="btn btn-gold btn-sm" id="apply-music-url-btn">Áp dụng link/tên nhạc</button>
+          <button type="button" class="btn btn-sm" id="reset-music-btn">Về nhạc mặc định (nhac-nen.mp3)</button>
+        </div>
+      </div>
+
+      <div class="admin-block">
+        <h4>✏️ Chỉnh sửa nội dung thiệp mời</h4>
+        <form id="editor-form">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="input-school">Tên trường</label>
+              <input type="text" id="input-school" required />
+            </div>
+            <div>
+              <label class="field-label" for="input-class">Tên lớp</label>
+              <input type="text" id="input-class" required />
+            </div>
+            <div>
+              <label class="field-label" for="input-inviter">Tên người mời</label>
+              <input type="text" id="input-inviter" required />
+            </div>
+            <div>
+              <label class="field-label" for="input-time">Thời gian</label>
+              <input type="text" id="input-time" required />
+            </div>
+            <div>
+              <label class="field-label" for="input-location">Địa điểm</label>
+              <input type="text" id="input-location" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="input-message">Lời mời</label>
+            <textarea id="input-message"></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button type="submit" class="btn btn-gold">Lưu nội dung</button>
+            <button type="button" class="btn" id="reset-default">Khôi phục mặc định</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "manh09";
+    const INFO_KEY = "ky_yeu_info_v10";
+    const PHOTOS_KEY = "ky_yeu_photos_v10";
+    const MUSIC_KEY = "ky_yeu_music_v10";
+
+    const DEFAULT_PHOTOS = ["anh1.jpg", "anh2.jpg", "anh3.webp", "anh4.webp"];
+    const SLOT_NAMES = ["Ảnh 1A", "Ảnh 1B", "Ảnh 2A", "Ảnh 2B"];
+    const DEFAULT_MUSIC = "nhac-nen.mp3";
+
+    // Nhạc nền MP3
+    const audioEl = document.getElementById("bg-music");
+    const musicToggleBtn = document.getElementById("music-toggle-btn");
+    const musicFileInput = document.getElementById("music-file-input");
+    const musicUrlInput = document.getElementById("music-url-input");
+    const applyMusicUrlBtn = document.getElementById("apply-music-url-btn");
+    const resetMusicBtn = document.getElementById("reset-music-btn");
+
+    function getSavedMusic() {
+      return localStorage.getItem(MUSIC_KEY) || DEFAULT_MUSIC;
+    }
+
+    function setMusicSrc(src, autoPlay = false) {
+      if (!src) return;
+      audioEl.src = src;
+      audioEl.load();
+      if (autoPlay) {
+        audioEl.play().then(() => {
+          musicToggleBtn.textContent = "🔊 Tắt nhạc";
+        }).catch(() => {
+          musicToggleBtn.textContent = "🎵 Bật nhạc";
+        });
+      }
+    }
+
+    setMusicSrc(getSavedMusic(), false);
+    musicUrlInput.value = getSavedMusic().startsWith("data:") ? "(Đang dùng file MP3 đã chọn)" : getSavedMusic();
+
+    musicToggleBtn.addEventListener("click", () => {
+      if (audioEl.paused) {
+        audioEl.play().then(() => {
+          musicToggleBtn.textContent = "🔊 Tắt nhạc";
+        }).catch(() => {
+          alert("Chưa tìm thấy file nhạc MP3 hoặc trình duyệt đang chặn phát.");
+        });
+      } else {
+        audioEl.pause();
+        musicToggleBtn.textContent = "🎵 Bật nhạc";
+      }
+    });
+
+    // Màn chào mở thiệp (kích hoạt nhạc khi bấm mở thiệp)
+    const curtain = document.getElementById("intro-curtain");
+    const openBtn = document.getElementById("open-invite-btn");
+    openBtn.addEventListener("click", () => {
+      curtain.classList.add("hide");
+      audioEl.play().then(() => {
+        musicToggleBtn.textContent = "🔊 Tắt nhạc";
+      }).catch(() => {});
+    });
+    setTimeout(() => {
+      curtain.classList.add("hide");
+    }, 2200);
+
+    // Hiệu ứng cuộn xuất hiện
+    const revealEls = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+
+    // Đồng hồ đếm ngược tới 27-12-2026 10:30 (+07)
+    const START_MS = new Date("2026-12-16T09:00:00+07:00").getTime();
+    const TARGET_MS = new Date("2026-12-27T10:30:00+07:00").getTime();
+
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMinutes = document.getElementById("cd-minutes");
+    const cdSeconds = document.getElementById("cd-seconds");
+    const cdStatus = document.getElementById("countdown-status");
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const referenceNow = now < START_MS ? START_MS : now;
+      const diff = TARGET_MS - referenceNow;
+
+      if (diff <= 0) {
+        cdDays.textContent = "00";
+        cdHours.textContent = "00";
+        cdMinutes.textContent = "00";
+        cdSeconds.textContent = "00";
+        cdStatus.textContent = "Đã tới giờ chụp kỷ yếu (10:30 sáng ngày 27-12-2026)!";
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      cdDays.textContent = pad2(Math.floor(totalSeconds / 86400));
+      cdHours.textContent = pad2(Math.floor((totalSeconds % 86400) / 3600));
+      cdMinutes.textContent = pad2(Math.floor((totalSeconds % 3600) / 60));
+      cdSeconds.textContent = pad2(totalSeconds % 60);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Quản lý nội dung thiệp
+    const defaultInfo = {
+      school: "Trường THPT Yên Lãng",
+      className: "Lớp 12A4 — Kỷ Yếu",
+      inviter: "Nguyễn Đức Mạnh",
+      time: "10:30 sáng — Chủ Nhật, 27-12-2026",
+      location: "Trường THPT Yên Lãng (Bồng Mạc, Yên Lãng, Hà Nội)",
+      message:
+        "Thanh xuân rực rỡ nhất là khi có nhau. Chúng mình trân trọng kính mời thầy cô, bạn bè và người thân tới chung vui, lưu giữ những bức ảnh đẹp nhất trước thềm chia tay."
+    };
+
+    const viewSchool = document.getElementById("view-school");
+    const viewClass = document.getElementById("view-class");
+    const viewInviter = document.getElementById("view-inviter");
+    const viewTime = document.getElementById("view-time");
+    const viewLocation = document.getElementById("view-location");
+    const viewMessage = document.getElementById("view-message");
+
+    const inputSchool = document.getElementById("input-school");
+    const inputClass = document.getElementById("input-class");
+    const inputInviter = document.getElementById("input-inviter");
+    const inputTime = document.getElementById("input-time");
+    const inputLocation = document.getElementById("input-location");
+    const inputMessage = document.getElementById("input-message");
+
+    const editorForm = document.getElementById("editor-form");
+    const resetDefaultBtn = document.getElementById("reset-default");
+
+    function loadInfo() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(INFO_KEY));
+        return { ...defaultInfo, ...(saved || {}) };
+      } catch {
+        return { ...defaultInfo };
+      }
+    }
+
+    function renderInfo(info) {
+      viewSchool.textContent = info.school;
+      viewClass.textContent = info.className;
+      viewInviter.textContent = info.inviter;
+      viewTime.textContent = info.time;
+      viewLocation.textContent = info.location;
+      viewMessage.textContent = info.message;
+      document.title = `Thiệp Mời Kỷ Yếu — ${info.className} (${info.inviter})`;
+
+      inputSchool.value = info.school;
+      inputClass.value = info.className;
+      inputInviter.value = info.inviter;
+      inputTime.value = info.time;
+      inputLocation.value = info.location;
+      inputMessage.value = info.message;
+    }
+
+    // Quản lý 4 ảnh
+    function loadPhotos() {
+      try {
+        const raw = localStorage.getItem(PHOTOS_KEY);
+        if (raw === null) return [...DEFAULT_PHOTOS];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return [0, 1, 2, 3].map((i) =>
+            Object.prototype.hasOwnProperty.call(parsed, i) ? parsed[i] : DEFAULT_PHOTOS[i]
+          );
+        }
+        return [...DEFAULT_PHOTOS];
+      } catch {
+        return [...DEFAULT_PHOTOS];
+      }
+    }
+
+    function savePhotos(arr) {
+      const normalized = [0, 1, 2, 3].map((i) => arr[i] || null);
+      try {
+        localStorage.setItem(PHOTOS_KEY, JSON.stringify(normalized));
+      } catch {
+        alert("Ảnh vượt quá dung lượng lưu trữ trình duyệt nên chỉ hiển thị ở phiên hiện tại.");
+      }
+      renderPhotos(normalized);
+    }
+
+    function renderPhotos(photos) {
+      [0, 1, 2, 3].forEach((idx) => {
+        const box = document.getElementById(`preview-${idx}`);
+        const src = photos[idx];
+        if (src) {
+          box.innerHTML = `<img src="${src}" alt="${SLOT_NAMES[idx]}" />`;
+        } else {
+          box.innerHTML = `<span>${SLOT_NAMES[idx]} — Chưa có ảnh</span>`;
+        }
+      });
+    }
+
+    [0, 1, 2, 3].forEach((idx) => {
+      const fileInput = document.getElementById(`photo-input-${idx}`);
+      const removeBtn = document.getElementById(`remove-${idx}`);
+
+      fileInput.addEventListener("change", (e) => {
+        if (!document.body.classList.contains("is-admin")) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const current = loadPhotos();
+          current[idx] = reader.result;
+          savePhotos(current);
+          fileInput.value = "";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      removeBtn.addEventListener("click", () => {
+        if (!document.body.classList.contains("is-admin")) return;
+        const current = loadPhotos();
+        current[idx] = null;
+        savePhotos(current);
+      });
+    });
+
+    // Hệ thống đăng nhập Admin (Ctrl + Shift + A hoặc Alt + A, mật khẩu: manh09)
+    const loginModal = document.getElementById("admin-login-modal");
+    const loginForm = document.getElementById("admin-login-form");
+    const passInput = document.getElementById("admin-pass-input");
+    const loginError = document.getElementById("admin-login-error");
+    const closeLoginBtn = document.getElementById("close-login-btn");
+    const adminBadge = document.getElementById("admin-status-badge");
+    const logoutAdminBtn = document.getElementById("logout-admin-btn");
+    const openAdminPanelBtn = document.getElementById("open-admin-panel-btn");
+    const adminPanel = document.getElementById("admin-panel");
+
+    let isAdminLoggedIn = false;
+
+    function openLoginModal() {
+      loginError.textContent = "";
+      passInput.value = "";
+      loginModal.classList.add("active");
+      setTimeout(() => passInput.focus(), 50);
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove("active");
+      loginError.textContent = "";
+      passInput.value = "";
+    }
+
+    function enableAdminMode() {
+      isAdminLoggedIn = true;
+      document.body.classList.add("is-admin");
+      adminBadge.classList.add("active");
+      openAdminPanelBtn.style.display = "inline-flex";
+      adminPanel.classList.add("open");
+    }
+
+    function disableAdminMode() {
+      isAdminLoggedIn = false;
+      document.body.classList.remove("is-admin");
+      adminBadge.classList.remove("active");
+      openAdminPanelBtn.style.display = "none";
+      adminPanel.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const key = (e.key || "").toLowerCase();
+      if (((e.ctrlKey && e.shiftKey) || e.altKey) && key === "a") {
+        e.preventDefault();
+        if (!isAdminLoggedIn) {
+          openLoginModal();
+        } else {
+          adminPanel.classList.toggle("open");
+        }
+      } else if (key === "escape" && loginModal.classList.contains("active")) {
+        closeLoginModal();
+      }
+    });
+
+    closeLoginBtn.addEventListener("click", closeLoginModal);
+    loginModal.addEventListener("click", (e) => {
+      if (e.target === loginModal) closeLoginModal();
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passInput.value === ADMIN_PASS) {
+        closeLoginModal();
+        enableAdminMode();
+      } else {
+        loginError.textContent = "Mật khẩu không đúng. Vui lòng thử lại.";
+        passInput.select();
+      }
+    });
+
+    logoutAdminBtn.addEventListener("click", disableAdminMode);
+    openAdminPanelBtn.addEventListener("click", () => {
+      if (isAdminLoggedIn) adminPanel.classList.toggle("open");
+    });
+
+    // Thao tác đổi nhạc trong bảng Admin
+    musicFileInput.addEventListener("change", (e) => {
+      if (!isAdminLoggedIn) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        alert("Nên chọn file MP3 nhẹ (dưới 4MB) để chạy mượt và lưu ổn định.");
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(MUSIC_KEY, reader.result);
+        } catch {
+          alert("File nhạc hơi lớn để lưu vĩnh viễn trên trình duyệt, vẫn phát ngay cho phiên hiện tại.");
+        }
+        musicUrlInput.value = file.name;
+        setMusicSrc(reader.result, true);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    applyMusicUrlBtn.addEventListener("click", () => {
+      if (!isAdminLoggedIn) return;
+      const val = musicUrlInput.value.trim();
+      if (!val) return;
+      localStorage.setItem(MUSIC_KEY, val);
+      setMusicSrc(val, true);
+    });
+
+    resetMusicBtn.addEventListener("click", () => {
+      if (!isAdminLoggedIn) return;
+      localStorage.removeItem(MUSIC_KEY);
+      musicUrlInput.value = DEFAULT_MUSIC;
+      setMusicSrc(DEFAULT_MUSIC, true);
+    });
+
+    // Lưu nội dung thiệp trong bảng Admin
+    editorForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdminLoggedIn) return;
+      const updated = {
+        school: inputSchool.value.trim(),
+        className: inputClass.value.trim(),
+        inviter: inputInviter.value.trim(),
+        time: inputTime.value.trim(),
+        location: inputLocation.value.trim(),
+        message: inputMessage.value.trim()
+      };
+      localStorage.setItem(INFO_KEY, JSON.stringify(updated));
+      renderInfo(updated);
+    });
+
+    resetDefaultBtn.addEventListener("click", () => {
+      if (!isAdminLoggedIn) return;
+      localStorage.removeItem(INFO_KEY);
+      localStorage.removeItem(PHOTOS_KEY);
+      localStorage.removeItem(MUSIC_KEY);
+      renderInfo(defaultInfo);
+      renderPhotos([...DEFAULT_PHOTOS]);
+      musicUrlInput.value = DEFAULT_MUSIC;
+      setMusicSrc(DEFAULT_MUSIC, false);
+    });
+
+    renderInfo(loadInfo());
+    renderPhotos(loadPhotos());
+  </script>
+</body>
+</html>
